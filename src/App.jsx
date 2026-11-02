@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { Routes, Route } from "react-router-dom";
-
+import Register from "./Register";
 import Login from "./Login";
 import Home from "./Home";
 import Products from "./Products";
@@ -22,6 +22,8 @@ function App() {
       <Route path="/about" element={<About />} />
 
       <Route path="/login" element={<Login />} />
+      
+      <Route path="/register" element={<Register />} />
 
       <Route path="/contact" element={<Contact />} />
 

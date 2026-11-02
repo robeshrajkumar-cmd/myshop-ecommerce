@@ -1,222 +1,328 @@
-
-
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 function Card({ cart, setCart }) {
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [name, setName] = useState("");
-  const [mobile, setMobile] = useState("");
-  const [address, setAddress] = useState("");
-  const [success, setSuccess] = useState(false);
+  const [selected, setSelected] = useState([]);
+  const [message, setMessage] = useState("");
 
-  let total = 0;
+  function selectProduct(id) {
+    if (selected.includes(id)) {
+      setSelected(selected.filter((item) => item !== id));
+    } else {
+      setSelected([...selected, id]);
+    }
 
-  if (success) {
-    return (
-      <div className="container mt-5 text-center">
-        <h2 className="text-success">
-          Order Placed Successfully!
-        </h2>
-
-        <h5>Thank you, {name}!</h5>
-
-        <button
-          className="btn btn-primary"
-          onClick={() => {
-            setSelectedProduct(null);
-            setSuccess(false);
-            setName("");
-            setMobile("");
-            setAddress("");
-          }}
-        >
-          Continue Shopping
-        </button>
-      </div>
-    );
+    setMessage("");
   }
 
-  if (selectedProduct !== null) {
-    return (
-      <div className="container mt-4">
-        <div className="card p-4 mx-auto" style={{ maxWidth: "400px" }}>
-          <h3 className="text-center">Order Summary</h3>
+  function selectAll() {
+    if (selected.length === cart.length) {
+      setSelected([]);
+    } else {
+      setSelected(cart.map((item) => item.id));
+    }
 
-          <img
-            src={selectedProduct.image}
-            alt={selectedProduct.name}
-            className="d-block mx-auto"
-            style={{
-              width: "120px",
-              height: "100px",
-              objectFit: "contain"
-            }}
-          />
+    setMessage("");
+  }
 
-          <h5 className="text-center">
-            {selectedProduct.name}
-          </h5>
+  function changeQuantity(id, amount) {
+    const updatedCart = cart.map((item) => {
+      if (item.id === id) {
+        return {
+          ...item,
+          quantity: Math.max(1, (item.quantity || 1) + amount),
+        };
+      }
 
-          <p>Quantity: {selectedProduct.quantity}</p>
+      return item;
+    });
 
-          <h5 className="text-success">
-            Total: ₹{(
-              selectedProduct.price * selectedProduct.quantity
-            ).toLocaleString("en-IN")}
-          </h5>
+    setCart(updatedCart);
+    setMessage("");
+  }
 
-          <hr />
+  function removeProduct(id) {
+    setCart(cart.filter((item) => item.id !== id));
+    setSelected(selected.filter((item) => item !== id));
+    setMessage("");
+  }
 
-          <h5>Delivery Details</h5>
+  const selectedProducts = cart.filter((item) =>
+    selected.includes(item.id)
+  );
 
-          <input
-            type="text"
-            className="form-control mb-2"
-            placeholder="Enter Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+  const total = selectedProducts.reduce(
+    (sum, item) => sum + item.price * (item.quantity || 1),
+    0
+  );
 
-          <input
-            type="text"
-            className="form-control mb-2"
-            placeholder="Enter Mobile Number"
-            value={mobile}
-            onChange={(e) => setMobile(e.target.value)}
-          />
+  function buySelected() {
+    if (selectedProducts.length === 0) {
+      setMessage("Please select at least one product.");
+      return;
+    }
 
-          <textarea
-            className="form-control mb-3"
-            placeholder="Enter Address"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-          />
-
-          <button
-            className="btn btn-success w-100"
-            onClick={() => {
-              if (name === "" || mobile === "" || address === "") {
-                alert("Please fill all details");
-              } else {
-                setSuccess(true);
-                setCart([]);
-              }
-            }}
-          >
-            Place Order
-          </button>
-
-          <button
-            className="btn btn-secondary w-100 mt-2"
-            onClick={() => setSelectedProduct(null)}
-          >
-            Back to Cart
-          </button>
-        </div>
-      </div>
+    setMessage(
+      "Order placed successfully! Total: ₹" + total
     );
+
+    setCart(
+      cart.filter((item) => !selected.includes(item.id))
+    );
+
+    setSelected([]);
   }
 
   return (
-    <div className="container mt-4">
-      <h4>My Shopping Cart</h4>
+    <div
+      style={{
+        minHeight: "100vh",
+        backgroundColor: "#f1f3f6",
+        fontFamily: "Arial, sans-serif",
+      }}
+    >
+      {/* Navbar */}
+      <nav className="navbar navbar-dark bg-dark py-3">
+        <div className="container">
+          <Link
+            to="/"
+            className="navbar-brand fw-bold fs-3"
+          >
+            My<span className="text-warning">Shop</span>
+          </Link>
 
-      {cart.length === 0 ? (
-        <p>Your cart is empty!</p>
-      ) : (
-        cart.map((item, index) => {
-          total = total + item.price * item.quantity;
+          <Link
+            to="/products"
+            className="btn btn-warning fw-semibold"
+          >
+            Continue Shopping
+          </Link>
+        </div>
+      </nav>
 
-          return (
-            <div
-              className="card p-3 mb-3"
-              key={index}
-              style={{ width: "350px" }}
+      {/* Cart */}
+      <div className="container py-4">
+        <h2 className="fw-bold mb-4">My Shopping Cart</h2>
+
+        {message && (
+          <div className="alert alert-info">
+            {message}
+          </div>
+        )}
+
+        {cart.length === 0 ? (
+          <div className="card border-0 p-5 text-center">
+            <h4>Your cart is empty!</h4>
+            <p className="text-secondary">
+              Add products to start shopping.
+            </p>
+
+            <Link
+              to="/products"
+              className="btn btn-warning mx-auto"
             >
-              <img
-                src={item.image}
-                alt={item.name}
-                className="d-block mx-auto"
-                style={{
-                  width: "120px",
-                  height: "100px",
-                  objectFit: "contain"
-                }}
-              />
-
-              <h5 className="text-center mt-2">
-                {item.name}
-              </h5>
-
-              <h6 className="text-success text-center">
-                Price: ₹{item.price.toLocaleString("en-IN")}
-              </h6>
-
-              <div className="d-flex justify-content-center align-items-center gap-2 mt-2">
-                <button
-                  className="btn btn-warning btn-sm"
-                  onClick={() => {
-                    let newCart = [...cart];
-
-                    if (newCart[index].quantity > 1) {
-                      newCart[index].quantity--;
-                      setCart(newCart);
+              Shop Now
+            </Link>
+          </div>
+        ) : (
+          <div className="row g-4">
+            {/* Product List */}
+            <div className="col-lg-8">
+              <div className="card border-0 p-3">
+                <div className="d-flex align-items-center gap-2 mb-3">
+                  <input
+                    type="checkbox"
+                    className="form-check-input"
+                    checked={
+                      cart.length > 0 &&
+                      selected.length === cart.length
                     }
-                  }}
-                >
-                  -
-                </button>
+                    onChange={selectAll}
+                    style={{
+                      width: "18px",
+                      height: "18px",
+                    }}
+                  />
 
-                <span>{item.quantity}</span>
+                  <span className="fw-semibold">
+                    Select All ({cart.length} products)
+                  </span>
+                </div>
 
-                <button
-                  className="btn btn-warning btn-sm"
-                  onClick={() => {
-                    let newCart = [...cart];
-                    newCart[index].quantity++;
-                    setCart(newCart);
-                  }}
-                >
-                  +
-                </button>
+                <hr />
 
-                <button
-                  className="btn btn-danger btn-sm"
-                  onClick={() => {
-                    setCart(cart.filter((x, i) => i !== index));
-                  }}
-                >
-                  Delete
-                </button>
+                {cart.map((item) => (
+                  <div key={item.id}>
+                    <div className="row align-items-center g-3 py-3">
+                      {/* Checkbox */}
+                      <div className="col-1">
+                        <input
+                          type="checkbox"
+                          className="form-check-input"
+                          checked={selected.includes(item.id)}
+                          onChange={() => selectProduct(item.id)}
+                          style={{
+                            width: "18px",
+                            height: "18px",
+                          }}
+                        />
+                      </div>
+
+                      {/* Image */}
+                      <div className="col-3 col-md-2">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          style={{
+                            width: "100%",
+                            height: "100px",
+                            objectFit: "contain",
+                          }}
+                        />
+                      </div>
+
+                      {/* Details */}
+                      <div className="col-8 col-md-5">
+                        <h6 className="fw-bold mb-2">
+                          {item.name}
+                        </h6>
+
+                        <h5 className="text-success fw-bold">
+                          ₹{item.price}
+                        </h5>
+
+                        <div className="d-flex align-items-center gap-2 mt-2">
+                          <button
+                            className="btn btn-outline-secondary btn-sm"
+                            onClick={() =>
+                              changeQuantity(item.id, -1)
+                            }
+                            disabled={(item.quantity || 1) <= 1}
+                          >
+                            −
+                          </button>
+
+                          <span className="fw-semibold">
+                            {item.quantity || 1}
+                          </span>
+
+                          <button
+                            className="btn btn-outline-secondary btn-sm"
+                            onClick={() =>
+                              changeQuantity(item.id, 1)
+                            }
+                          >
+                            +
+                          </button>
+                        </div>
+
+                        <button
+                          className="btn btn-link text-danger p-0 mt-2"
+                          onClick={() => removeProduct(item.id)}
+                        >
+                          Remove
+                        </button>
+                      </div>
+
+                      {/* Item Total */}
+                      <div className="col-12 col-md-3 text-md-end">
+                        <span className="text-secondary small">
+                          Item total
+                        </span>
+
+                        <h6 className="fw-bold">
+                          ₹{item.price * (item.quantity || 1)}
+                        </h6>
+
+                        <button
+                          className="btn btn-warning btn-sm fw-semibold"
+                          onClick={() => {
+                            setSelected([item.id]);
+                            setMessage(
+                              "Click Buy Selected to order this product."
+                            );
+                          }}
+                        >
+                          Order This
+                        </button>
+                      </div>
+                    </div>
+
+                    <hr />
+                  </div>
+                ))}
               </div>
+            </div>
 
-              <h6 className="text-center mt-3">
-                Subtotal: ₹{(
-                  item.price * item.quantity
-                ).toLocaleString("en-IN")}
-              </h6>
-
-              <button
-                className="btn btn-warning w-100 mt-2"
-                onClick={() => {
-                  setSelectedProduct(item);
-                  setName("");
-                  setMobile("");
-                  setAddress("");
+            {/* Order Summary */}
+            <div className="col-lg-4">
+              <div
+                className="card border-0 p-4"
+                style={{
+                  position: "sticky",
+                  top: "20px",
+                  borderRadius: "10px",
+                  boxShadow: "0 2px 10px rgba(0,0,0,0.06)",
                 }}
               >
-                Buy Now
-              </button>
-            </div>
-          );
-        })
-      )}
+                <h5 className="fw-bold mb-3">
+                  Order Summary
+                </h5>
 
-      {cart.length > 0 && (
-        <h5>Total: ₹{total.toLocaleString("en-IN")}</h5>
-      )}
+                <div className="d-flex justify-content-between mb-2">
+                  <span className="text-secondary">
+                    Selected products
+                  </span>
+
+                  <span className="fw-semibold">
+                    {selectedProducts.length}
+                  </span>
+                </div>
+
+                <div className="d-flex justify-content-between mb-3">
+                  <span className="text-secondary">
+                    Total quantity
+                  </span>
+
+                  <span className="fw-semibold">
+                    {selectedProducts.reduce(
+                      (sum, item) =>
+                        sum + (item.quantity || 1),
+                      0
+                    )}
+                  </span>
+                </div>
+
+                <hr />
+
+                <div className="d-flex justify-content-between mb-4">
+                  <span className="fw-bold">Total Amount</span>
+
+                  <h4 className="fw-bold text-success">
+                    ₹{total}
+                  </h4>
+                </div>
+
+                <button
+                  className="btn btn-warning w-100 fw-bold py-2"
+                  onClick={buySelected}
+                >
+                  Buy Selected ({selectedProducts.length})
+                </button>
+
+                <p className="text-secondary small mt-3 mb-0">
+                  Select one or more products to place your
+                  order.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
 export default Card;
+
+

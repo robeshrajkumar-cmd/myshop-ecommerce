@@ -1,4 +1,6 @@
+
 import { useNavigate } from "react-router-dom";
+
 import Laptop from "./assets/laptop.png";
 import Watch from "./assets/watch.avif";
 import Mobile from "./assets/mobile.avif";
@@ -9,195 +11,201 @@ import Speaker from "./assets/speaker.jpg";
 import Tablet from "./assets/tablet.webp";
 import Camera from "./assets/camera.jpg";
 
-import "./Products.css";
-
 function Products() {
   const navigate = useNavigate();
 
+  const products = [
+    { id: 1, name: "Laptop", image: Laptop, description: "Powerful laptop for work and study.", price: "₹50,000" },
+    { id: 2, name: "Smart Watch", image: Watch, description: "Stylish watch with smart features.", price: "₹3,000" },
+    { id: 3, name: "Mobile Phone", image: Mobile, description: "Latest smartphone for everyone.", price: "₹25,000" },
+    { id: 4, name: "Headphones", image: Headphones, description: "Enjoy clear music and sound.", price: "₹1,500" },
+    { id: 5, name: "Keyboard", image: Keyboard, description: "Comfortable typing experience.", price: "₹800" },
+    { id: 6, name: "Wireless Mouse", image: Mouse, description: "Easy and smooth navigation.", price: "₹500" },
+    { id: 7, name: "Bluetooth Speaker", image: Speaker, description: "Portable speaker with rich sound.", price: "₹2,000" },
+    { id: 8, name: "Tablet", image: Tablet, description: "Perfect for study and entertainment.", price: "₹18,000" },
+    { id: 9, name: "Camera", image: Camera, description: "Capture your favourite moments.", price: "₹30,000" },
+  ];
+
   return (
-    <div className="container product-container">
-      <h2 className="text-center mb-4">Our Products</h2>
+    <div
+      style={{
+        background: "linear-gradient(135deg, #dbeafe, #ede9fe, #fce7f3)",
+        minHeight: "100vh",
+        padding: "35px 0",
+      }}
+    >
+      <div className="container">
 
-      <div className="row">
+        {/* Welcome Banner */}
+        <div
+          style={{
+            background: "linear-gradient(135deg, #172554, #4338ca, #7c3aed)",
+            color: "white",
+            padding: "35px 20px",
+            borderRadius: "16px",
+            textAlign: "center",
+            marginBottom: "35px",
+            boxShadow: "0 8px 25px rgba(49,46,129,0.25)",
+          }}
+        >
+          <h2 style={{ fontWeight: "bold", fontSize: "32px" }}>
+            Welcome to MyShop
+          </h2>
 
-        <div className="col-md-4 mb-4">
-          <div className="card product-card">
-            <img src={Laptop} className="product-img" alt="Laptop" />
-            <div className="card-body">
-              <h6>Laptop</h6>
-              <p>Powerful laptop for work and study.</p>
-              <h6>₹50,000</h6>
-              <button className="btn btn-primary btn-sm w-100 mb-2">
-                Add to Cart
-              </button>
-              <button
-                className="btn btn-outline-success btn-sm w-100"
-                onClick={() => navigate("/products/1")}
-              >
-                View Details
-              </button>
-            </div>
-          </div>
+          <p style={{ fontSize: "16px", marginBottom: "0" }}>
+            Find the best products at the best prices
+          </p>
         </div>
 
-        <div className="col-md-4 mb-4">
-          <div className="card product-card">
-            <img src={Watch} className="product-img" alt="Smart Watch" />
-            <div className="card-body">
-              <h6>Smart Watch</h6>
-              <p>Stylish watch with smart features.</p>
-              <h6>₹3,000</h6>
-              <button className="btn btn-primary btn-sm w-100 mb-2">
-                Add to Cart
-              </button>
-              <button
-                className="btn btn-outline-success btn-sm w-100"
-                onClick={() => navigate("/products/2")}
-              >
-                View Details
-              </button>
-            </div>
-          </div>
+        {/* Heading */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            marginBottom: "25px",
+          }}
+        >
+          <h3 style={{ color: "#172554", fontWeight: "bold" }}>
+            Our Products
+          </h3>
+
+          <span
+            style={{
+              backgroundColor: "#ffffff",
+              color: "#6d28d9",
+              padding: "8px 16px",
+              borderRadius: "25px",
+              fontWeight: "bold",
+              boxShadow: "0 3px 10px rgba(0,0,0,0.08)",
+            }}
+          >
+            9 Products Available
+          </span>
         </div>
 
-        <div className="col-md-4 mb-4">
-          <div className="card product-card">
-            <img src={Mobile} className="product-img" alt="Mobile Phone" />
-            <div className="card-body">
-              <h6>Mobile Phone</h6>
-              <p>Latest smartphone for everyone.</p>
-              <h6>₹25,000</h6>
-              <button className="btn btn-primary btn-sm w-100 mb-2">
-                Add to Cart
-              </button>
-              <button
-                className="btn btn-outline-success btn-sm w-100"
-                onClick={() => navigate("/products/3")}
+        {/* Products */}
+        <div className="row">
+          {products.map((product) => (
+            <div
+              className="col-12 col-sm-6 col-lg-4 mb-4"
+              key={product.id}
+            >
+              <div
+                style={{
+                  backgroundColor: "#ffffff",
+                  borderRadius: "15px",
+                  padding: "18px",
+                  height: "100%",
+                  border: "1px solid #e0e7ff",
+                  boxShadow: "0 6px 20px rgba(49,46,129,0.12)",
+                }}
               >
-                View Details
-              </button>
+                {/* Image */}
+                <div
+                  style={{
+                    height: "210px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: "#f8fafc",
+                    borderRadius: "10px",
+                    marginBottom: "18px",
+                  }}
+                >
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    style={{
+                      width: "100%",
+                      height: "190px",
+                      objectFit: "contain",
+                    }}
+                  />
+                </div>
+
+                {/* Details */}
+                <h5
+                  style={{
+                    fontWeight: "bold",
+                    color: "#1e293b",
+                    fontSize: "19px",
+                  }}
+                >
+                  {product.name}
+                </h5>
+
+                <p
+                  style={{
+                    color: "#64748b",
+                    fontSize: "14px",
+                    minHeight: "42px",
+                  }}
+                >
+                  {product.description}
+                </p>
+
+                <h5
+                  style={{
+                    color: "#15803d",
+                    fontWeight: "bold",
+                    marginBottom: "18px",
+                  }}
+                >
+                  {product.price}
+                </h5>
+
+                {/* Add to Cart */}
+                <button
+                  className="btn w-100 mb-2"
+                  style={{
+                    background: "linear-gradient(90deg, #f59e0b, #fbbf24)",
+                    color: "#172554",
+                    border: "none",
+                    borderRadius: "7px",
+                    padding: "10px",
+                    fontWeight: "bold",
+                  }}
+                  onClick={() => navigate(`/products/${product.id}`)}
+                >
+                  Add to Cart
+                </button>
+
+                {/* View Details */}
+                <button
+                  className="btn w-100"
+                  style={{
+                    background: "linear-gradient(90deg, #4338ca, #7c3aed)",
+                    color: "#ffffff",
+                    border: "none",
+                    borderRadius: "7px",
+                    padding: "10px",
+                    fontWeight: "bold",
+                  }}
+                  onClick={() => navigate(`/products/${product.id}`)}
+                >
+                  View Details
+                </button>
+              </div>
             </div>
-          </div>
+          ))}
         </div>
 
-        <div className="col-md-4 mb-4">
-          <div className="card product-card">
-            <img src={Headphones} className="product-img" alt="Headphones" />
-            <div className="card-body">
-              <h6>Headphones</h6>
-              <p>Enjoy clear music and sound.</p>
-              <h6>₹1,500</h6>
-              <button className="btn btn-primary btn-sm w-100 mb-2">
-                Add to Cart
-              </button>
-              <button
-                className="btn btn-outline-success btn-sm w-100"
-                onClick={() => navigate("/products/4")}
-              >
-                View Details
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-4 mb-4">
-          <div className="card product-card">
-            <img src={Keyboard} className="product-img" alt="Keyboard" />
-            <div className="card-body">
-              <h6>Keyboard</h6>
-              <p>Comfortable typing experience.</p>
-              <h6>₹800</h6>
-              <button className="btn btn-primary btn-sm w-100 mb-2">
-                Add to Cart
-              </button>
-              <button
-                className="btn btn-outline-success btn-sm w-100"
-                onClick={() => navigate("/products/5")}
-              >
-                View Details
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-4 mb-4">
-          <div className="card product-card">
-            <img src={Mouse} className="product-img" alt="Wireless Mouse" />
-            <div className="card-body">
-              <h6>Wireless Mouse</h6>
-              <p>Easy and smooth navigation.</p>
-              <h6>₹500</h6>
-              <button className="btn btn-primary btn-sm w-100 mb-2">
-                Add to Cart
-              </button>
-              <button
-                className="btn btn-outline-success btn-sm w-100"
-                onClick={() => navigate("/products/6")}
-              >
-                View Details
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-4 mb-4">
-          <div className="card product-card">
-            <img src={Speaker} className="product-img" alt="Speaker" />
-            <div className="card-body">
-              <h6>Bluetooth Speaker</h6>
-              <p>Portable speaker with rich sound.</p>
-              <h6>₹2,000</h6>
-              <button className="btn btn-primary btn-sm w-100 mb-2">
-                Add to Cart
-              </button>
-              <button
-                className="btn btn-outline-success btn-sm w-100"
-                onClick={() => navigate("/products/7")}
-              >
-                View Details
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-4 mb-4">
-          <div className="card product-card">
-            <img src={Tablet} className="product-img" alt="Tablet" />
-            <div className="card-body">
-              <h6>Tablet</h6>
-              <p>Perfect for study and entertainment.</p>
-              <h6>₹18,000</h6>
-              <button className="btn btn-primary btn-sm w-100 mb-2">
-                Add to Cart
-              </button>
-              <button
-                className="btn btn-outline-success btn-sm w-100"
-                onClick={() => navigate("/products/8")}
-              >
-                View Details
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-4 mb-4">
-          <div className="card product-card">
-            <img src={Camera} className="product-img" alt="Camera" />
-            <div className="card-body">
-              <h6>Camera</h6>
-              <p>Capture your favourite moments.</p>
-              <h6>₹30,000</h6>
-              <button className="btn btn-primary btn-sm w-100 mb-2">
-                Add to Cart
-              </button>
-              <button
-                className="btn btn-outline-success btn-sm w-100"
-                onClick={() => navigate("/products/9")}
-              >
-                View Details
-              </button>
-            </div>
-          </div>
+        {/* Footer */}
+        <div
+          style={{
+            background: "linear-gradient(90deg, #172554, #4338ca)",
+            color: "white",
+            textAlign: "center",
+            padding: "20px",
+            borderRadius: "12px",
+            marginTop: "10px",
+          }}
+        >
+          <p style={{ margin: "0", fontSize: "14px" }}>
+            © 2026 MyShop | All Rights Reserved
+          </p>
         </div>
 
       </div>
@@ -206,5 +214,4 @@ function Products() {
 }
 
 export default Products;
-
 
