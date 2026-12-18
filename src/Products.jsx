@@ -3,15 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import axios from "axios";
 
-import Laptop from "./assets/laptop.png";
-import Watch from "./assets/watch.avif";
-import Mobile from "./assets/mobile.avif";
-import Headphones from "./assets/headphones.png";
-import Keyboard from "./assets/keyboard.jpg";
-import Mouse from "./assets/mouse.jpg";
-import Speaker from "./assets/speaker.jpg";
-import Tablet from "./assets/tablet.webp";
-import Camera from "./assets/camera.jpg";
+import Laptop from "./assets/Laptop.png";
+import Watch from "./assets/Watch.avif";
+import Mobile from "./assets/Mobile.avif";
+import Headphones from "./assets/Headphones.png";
+import Keyboard from "./assets/Keyboard.jpg";
+import Mouse from "./assets/Mouse.jpg";
+import Speaker from "./assets/Speaker.jpg";
+import Tablet from "./assets/Tablet.webp";
+import Camera from "./assets/Camera.jpg";
 
 // Fashion Images
 import Shirt from "./assets/shirt.jpg";
