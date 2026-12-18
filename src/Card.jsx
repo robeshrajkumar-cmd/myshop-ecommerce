@@ -20,7 +20,7 @@ function Card() {
       return;
     }
 
-    axios.get("http://localhost:3000/cart/get", {
+    axios.get("https://bigbazaar-backend.onrender.com/cart/get", {
       params: {
         userEmail: userEmail
       }
@@ -84,7 +84,7 @@ function Card() {
       (product.quantity || 1) + amount
     );
 
-    axios.put("http://localhost:3000/cart/update/" + id, {
+    axios.put("https://bigbazaar-backend.onrender.com/cart/update/" + id, {
 
       quantity: newQuantity,
       userEmail: userEmail
@@ -122,7 +122,7 @@ function Card() {
   // Remove Product
   function removeProduct(id) {
 
-    axios.delete("http://localhost:3000/cart/delete/" + id, {
+    axios.delete("https://bigbazaar-backend.onrender.com/cart/delete/" + id, {
 
       params: {
         userEmail: userEmail
@@ -184,7 +184,7 @@ function Card() {
     };
 
     // Save Order in MongoDB
-    axios.post("http://localhost:3000/orders/add", order)
+    axios.post("https://bigbazaar-backend.onrender.com/orders/add", order)
 
       .then(function () {
 
@@ -195,7 +195,7 @@ function Card() {
           deleteRequests.push(
 
             axios.delete(
-              "http://localhost:3000/cart/delete/" + item._id,
+              "https://bigbazaar-backend.onrender.com/cart/delete/" + item._id,
               {
                 params: {
                   userEmail: userEmail

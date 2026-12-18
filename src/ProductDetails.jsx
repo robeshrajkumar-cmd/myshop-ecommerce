@@ -88,7 +88,7 @@ function ProductDetails() {
   // Get Product from Backend
   useEffect(function () {
 
-    axios.get("http://localhost:3000/products/get")
+    axios.get("https://bigbazaar-backend.onrender.com/products/get")
       .then(function (response) {
 
         let foundProduct = null;
@@ -124,7 +124,7 @@ function ProductDetails() {
       quantity: 1
     };
 
-    axios.post("http://localhost:3000/cart/add", cartProduct)
+    axios.post("https://bigbazaar-backend.onrender.com/cart/add", cartProduct)
       .then(function () {
         navigate("/card");
       })

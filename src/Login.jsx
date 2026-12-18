@@ -13,7 +13,7 @@ function Login() {
   function loginUser(e) {
     e.preventDefault();
 
-    axios.post("http://localhost:3000/users/login", {
+    axios.post("https://bigbazaar-backend.onrender.com/users/login", {
       email: email,
       password: password
     })

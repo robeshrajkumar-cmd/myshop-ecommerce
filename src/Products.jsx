@@ -90,7 +90,7 @@ function Products() {
   // Get Products from Backend
   useEffect(function () {
 
-    axios.get("http://localhost:3000/products/get")
+    axios.get("https://bigbazaar-backend.onrender.com/products/get")
 
       .then(function (response) {
         setProducts(response.data);
@@ -107,7 +107,7 @@ function Products() {
   // Get Categories from Backend
   useEffect(function () {
 
-    axios.get("http://localhost:3000/categories/get")
+    axios.get("https://bigbazaar-backend.onrender.com/categories/get")
 
       .then(function (response) {
         setCategories(response.data);
@@ -131,7 +131,7 @@ function Products() {
 
     setSearchLoading(true);
 
-    axios.get("http://localhost:3000/products/search", {
+    axios.get("https://bigbazaar-backend.onrender.com/products/search", {
 
       params: {
         name: searchName
@@ -180,7 +180,7 @@ function Products() {
       userEmail: userEmail
     };
 
-    axios.post("http://localhost:3000/cart/add", cartProduct)
+    axios.post("https://bigbazaar-backend.onrender.com/cart/add", cartProduct)
 
       .then(function (response) {
         navigate("/card");

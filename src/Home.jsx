@@ -100,7 +100,7 @@ function Home() {
   // Get Products from Backend
   useEffect(function () {
 
-    axios.get("http://localhost:3000/products/get")
+    axios.get("https://bigbazaar-backend.onrender.com/products/get")
 
       .then(function (response) {
         setProducts(response.data);

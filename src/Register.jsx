@@ -21,7 +21,7 @@ function Register() {
       return;
     }
 
-    axios.post("http://localhost:3000/users/register", {
+    axios.post("https://bigbazaar-backend.onrender.com/users/register", {
       name: name,
       email: email,
       mobile: mobile,
