@@ -21,7 +21,7 @@ function About() {
         }}
       >
         <h1 style={{ fontWeight: "bold", fontSize: "36px" }}>
-          About MyShop
+          About BigBazaar
         </h1>
 
         <p
@@ -54,7 +54,7 @@ function About() {
           }}
         >
           <h2 style={{ color: "#4338ca", fontWeight: "bold" }}>
-            Welcome to MyShop
+            Welcome to BigBazaar
           </h2>
 
           <p
@@ -64,7 +64,7 @@ function About() {
               marginBottom: "0",
             }}
           >
-            MyShop is an online shopping website where
+            BigBazaar is an online shopping website where
             you can find quality products at affordable
             prices. We make shopping simple, easy and
             convenient for everyone.
@@ -185,6 +185,29 @@ function About() {
           </p>
         </div>
       </div>
+
+      {/* Footer */}
+      <footer
+        style={{
+          background: "linear-gradient(135deg, #172554, #4338ca)",
+          color: "white",
+          textAlign: "center",
+          padding: "25px 15px",
+          width: "100%",
+        }}
+      >
+        <h4 style={{ fontWeight: "bold" }}>
+          🛍️ BigBazaar
+        </h4>
+
+        <p style={{ marginBottom: "8px" }}>
+          Your Shopping, Our Priority!
+        </p>
+
+        <p style={{ marginBottom: "0", fontSize: "14px" }}>
+          © 2026 BigBazaar. All Rights Reserved.
+        </p>
+      </footer>
     </div>
   );
 }

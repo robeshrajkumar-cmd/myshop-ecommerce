@@ -1,289 +1,281 @@
-import { Link } from "react-router-dom";
+
+import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import axios from "axios";
+
+import Laptop from "./assets/laptop.png";
+import Watch from "./assets/watch.avif";
+import Mobile from "./assets/mobile.avif";
+import Headphones from "./assets/headphones.png";
+import Keyboard from "./assets/keyboard.jpg";
+import Mouse from "./assets/mouse.jpg";
+import Speaker from "./assets/speaker.jpg";
+import Tablet from "./assets/tablet.webp";
+import Camera from "./assets/camera.jpg";
+
+// Fashion Images
+import Shirt from "./assets/shirt.jpg";
+import Jeans from "./assets/jeans.jpg";
+import Shoes from "./assets/shoes.jpg";
+import Handbag from "./assets/handbag.jpg";
+import FashionWatch from "./assets/fashionwatch.jpg";
+import Sunglasses from "./assets/sunglasses.jpg";
+
+// Grocery Images
+import Rice from "./assets/rice.jpg";
+import Oil from "./assets/oil.jpg";
+import Sugar from "./assets/sugar.jpg";
+import Flour from "./assets/flour.jpg";
+import Fruits from "./assets/fruits.jpg";
+import Vegetables from "./assets/vegetables.jpg";
+
+// Furniture Images
+import Sofa from "./assets/sofa.jpg";
+import Chair from "./assets/chair.jpg";
+import Table from "./assets/table.jpg";
+import Bed from "./assets/bed.jpg";
+import Wardrobe from "./assets/wardrobe.jpg";
+import Bookshelf from "./assets/bookshelf.jpg";
 
 function Home() {
+
+  var navigate = useNavigate();
+
+  var [isLoggedIn, setIsLoggedIn] = useState(
+    localStorage.getItem("isLoggedIn") === "true"
+  );
+
+  const [products, setProducts] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+
+  const imageMap = {
+
+    "laptop.png": Laptop,
+    "watch.avif": Watch,
+    "mobile.avif": Mobile,
+    "headphones.png": Headphones,
+    "keyboard.jpg": Keyboard,
+    "mouse.jpg": Mouse,
+    "speaker.jpg": Speaker,
+    "tablet.webp": Tablet,
+    "camera.jpg": Camera,
+
+    "shirt.jpg": Shirt,
+    "jeans.jpg": Jeans,
+    "shoes.jpg": Shoes,
+    "handbag.jpg": Handbag,
+    "fashionwatch.jpg": FashionWatch,
+    "sunglasses.jpg": Sunglasses,
+
+    "rice.jpg": Rice,
+    "oil.jpg": Oil,
+    "sugar.jpg": Sugar,
+    "flour.jpg": Flour,
+    "fruits.jpg": Fruits,
+    "vegetables.jpg": Vegetables,
+
+    "sofa.jpg": Sofa,
+    "chair.jpg": Chair,
+    "table.jpg": Table,
+    "bed.jpg": Bed,
+    "wardrobe.jpg": Wardrobe,
+    "bookshelf.jpg": Bookshelf
+
+  };
+
+  function logoutUser() {
+
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("userEmail");
+
+    setIsLoggedIn(false);
+
+    alert("Logout Successful");
+
+    navigate("/");
+
+  }
+
+  // Get Products from Backend
+  useEffect(function () {
+
+    axios.get("http://localhost:3000/products/get")
+
+      .then(function (response) {
+        setProducts(response.data);
+        setLoading(false);
+      })
+
+      .catch(function (error) {
+        alert("Products Loading Failed");
+        setLoading(false);
+      });
+
+  }, []);
+
   return (
-    <div
-      style={{
-        background: "linear-gradient(135deg, #dbeafe, #ede9fe, #fce7f3)",
-        minHeight: "100vh",
-      }}
-    >
-      <nav
-        className="navbar navbar-dark py-3"
-        style={{
-          background: "linear-gradient(90deg, #172554, #4338ca, #7c3aed)",
-          boxShadow: "0 4px 15px rgba(0,0,0,0.15)",
-        }}
-      >
-        <div className="container-fluid px-4">
-          <Link
-            to="/"
-            className="navbar-brand fw-bold fs-3"
-            style={{ color: "white" }}
-          >
-            My<span style={{ color: "#fbbf24" }}>Shop</span>
+
+    <div style={{ minHeight: "100vh", backgroundColor: "#f8f9fa" }}>
+
+      {/* Navbar */}
+      <nav className="navbar navbar-dark bg-dark py-3">
+
+        <div className="container">
+
+          <Link to="/" className="navbar-brand fw-bold fs-3">
+            🛒 BigBazaar
           </Link>
 
-          <div className="d-flex align-items-center gap-3 flex-wrap">
-            <Link
-              to="/"
-              className="text-white text-decoration-none fw-semibold"
-            >
+          <div className="d-flex flex-wrap align-items-center gap-3">
+
+            <Link to="/" className="text-white text-decoration-none">
               Home
             </Link>
 
-            <Link
-              to="/products"
-              className="text-white text-decoration-none fw-semibold"
-            >
+            <Link to="/products" className="text-white text-decoration-none">
               Products
             </Link>
 
-            <Link
-              to="/about"
-              className="text-white text-decoration-none fw-semibold"
-            >
+            <Link to="/about" className="text-white text-decoration-none">
               About
             </Link>
 
-            <Link
-              to="/contact"
-              className="text-white text-decoration-none fw-semibold"
-            >
+            <Link to="/contact" className="text-white text-decoration-none">
               Contact
             </Link>
 
-            <Link
-              to="/login"
-              className="btn btn-outline-light"
-              style={{ borderRadius: "7px" }}
-            >
-              Login
-            </Link>
+            {isLoggedIn ? (
 
-            <Link
-              to="/card"
-              className="btn fw-bold"
-              style={{
-                backgroundColor: "#fbbf24",
-                color: "#172554",
-                borderRadius: "7px",
-              }}
-            >
-              Cart
-            </Link>
+              <button
+                className="btn btn-danger"
+                onClick={logoutUser}
+              >
+                Logout
+              </button>
+
+            ) : (
+
+              <>
+                <Link to="/login" className="btn btn-outline-light">
+                  Login
+                </Link>
+
+                <Link to="/register" className="btn btn-warning fw-bold">
+                  Register
+                </Link>
+              </>
+
+            )}
+
           </div>
+
         </div>
+
       </nav>
+
+      {/* Banner */}
       <div
+        className="text-center text-white py-5"
         style={{
-          background: "linear-gradient(135deg, #172554, #4338ca, #7c3aed)",
-          color: "white",
-          padding: "80px 20px",
-          textAlign: "center",
+          background: "linear-gradient(135deg, #0d6efd, #6610f2)",
         }}
       >
+
         <div className="container">
-          <h1
-            style={{
-              fontSize: "clamp(32px, 5vw, 52px)",
-              fontWeight: "bold",
-              marginBottom: "20px",
-            }}
-          >
-            Welcome to MyShop
+
+          <h1 className="display-4 fw-bold">
+            Welcome to BigBazaar
           </h1>
 
-          <p
-            style={{
-              fontSize: "19px",
-              color: "#e0e7ff",
-              marginBottom: "25px",
-            }}
-          >
-            Find the best products at the best prices
+          <p className="fs-5">
+            Find Your Favourite Products at Best Prices
           </p>
 
-          <Link
-            to="/products"
-            className="btn btn-lg fw-bold"
-            style={{
-              backgroundColor: "#fbbf24",
-              color: "#172554",
-              border: "none",
-              borderRadius: "8px",
-              padding: "12px 30px",
-            }}
-          >
+          <Link to="/products" className="btn btn-warning btn-lg fw-bold mt-3">
             Shop Now
           </Link>
+
         </div>
+
       </div>
+
+      {/* Products */}
       <div className="container py-5">
-        <h2
-          className="text-center mb-4"
-          style={{
-            color: "#172554",
-            fontWeight: "bold",
-          }}
-        >
-          Shop by Category
+
+        <h2 className="text-center fw-bold mb-4">
+          Featured Products
         </h2>
 
-        <div className="row">
-          {/* Electronics */}
-          <div className="col-12 col-md-4 mb-4">
-            <div
-              className="text-center h-100"
-              style={{
-                backgroundColor: "#ffffff",
-                borderRadius: "15px",
-                padding: "30px 20px",
-                boxShadow: "0 6px 20px rgba(49,46,129,0.12)",
-                border: "1px solid #e0e7ff",
-              }}
-            >
-              <h3 style={{ color: "#4338ca", fontWeight: "bold" }}>
-                📱 Electronics
-              </h3>
+        {loading && (
+          <h4 className="text-center">Loading Products...</h4>
+        )}
 
-              <p style={{ color: "#64748b", margin: "20px 0" }}>
-                Mobiles, laptops and electronic products
-              </p>
+        {!loading && (
 
-              <Link
-                to="/products"
-                className="btn fw-semibold"
-                style={{
-                  backgroundColor: "#4338ca",
-                  color: "white",
-                  borderRadius: "7px",
-                  padding: "10px 20px",
-                }}
-              >
-                View Products
-              </Link>
-            </div>
+          <div className="row g-4">
+
+            {products.map(function (product) {
+
+              return (
+
+                <div className="col-md-4 col-sm-6" key={product._id}>
+
+                  <div className="card h-100 shadow-sm">
+
+                    <img
+                      src={imageMap[product.image] || product.image}
+                      className="card-img-top p-3"
+                      alt={product.name}
+                      style={{
+                        height: "220px",
+                        objectFit: "contain"
+                      }}
+                    />
+
+                    <div className="card-body text-center">
+
+                      <h5 className="card-title fw-bold">
+                        {product.name}
+                      </h5>
+
+                      <p className="text-primary fw-bold fs-5">
+                        ₹{Number(product.price).toLocaleString("en-IN")}
+                      </p>
+
+                      <Link to="/products" className="btn btn-primary">
+                        View Product
+                      </Link>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              );
+
+            })}
+
           </div>
-          <div className="col-12 col-md-4 mb-4">
-            <div
-              className="text-center h-100"
-              style={{
-                backgroundColor: "#ffffff",
-                borderRadius: "15px",
-                padding: "30px 20px",
-                boxShadow: "0 6px 20px rgba(49,46,129,0.12)",
-                border: "1px solid #e0e7ff",
-              }}
-            >
-              <h3 style={{ color: "#4338ca", fontWeight: "bold" }}>
-                ⌚ Accessories
-              </h3>
 
-              <p style={{ color: "#64748b", margin: "20px 0" }}>
-                Watches, headphones and accessories
-              </p>
+        )}
 
-              <Link
-                to="/products"
-                className="btn fw-semibold"
-                style={{
-                  backgroundColor: "#4338ca",
-                  color: "white",
-                  borderRadius: "7px",
-                  padding: "10px 20px",
-                }}
-              >
-                View Products
-              </Link>
-            </div>
-          </div>
-          <div className="col-12 col-md-4 mb-4">
-            <div
-              className="text-center h-100"
-              style={{
-                backgroundColor: "#ffffff",
-                borderRadius: "15px",
-                padding: "30px 20px",
-                boxShadow: "0 6px 20px rgba(49,46,129,0.12)",
-                border: "1px solid #e0e7ff",
-              }}
-            >
-              <h3 style={{ color: "#4338ca", fontWeight: "bold" }}>
-                💻 Computers
-              </h3>
-
-              <p style={{ color: "#64748b", margin: "20px 0" }}>
-                Laptops, computers and other devices
-              </p>
-
-              <Link
-                to="/products"
-                className="btn fw-semibold"
-                style={{
-                  backgroundColor: "#4338ca",
-                  color: "white",
-                  borderRadius: "7px",
-                  padding: "10px 20px",
-                }}
-              >
-                View Products
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="container pb-5">
-        <div
-          className="text-center"
-          style={{
-            background: "linear-gradient(135deg, #172554, #4338ca)",
-            color: "white",
-            padding: "50px 20px",
-            borderRadius: "16px",
-            boxShadow: "0 8px 25px rgba(49,46,129,0.2)",
-          }}
-        >
-          <h2 style={{ fontWeight: "bold" }}>
-            Explore Our Products
-          </h2>
-
-          <p style={{ color: "#e0e7ff", marginTop: "15px" }}>
-            Quality products at affordable prices
-          </p>
-
-          <Link
-            to="/products"
-            className="btn mt-2 fw-bold"
-            style={{
-              backgroundColor: "#fbbf24",
-              color: "#172554",
-              border: "none",
-              borderRadius: "8px",
-              padding: "11px 25px",
-            }}
-          >
-            View All Products
-          </Link>
-        </div>
       </div>
 
       {/* Footer */}
-      <div
-        style={{
-          backgroundColor: "#172554",
-          color: "white",
-          padding: "20px",
-          textAlign: "center",
-        }}
-      >
-        <p style={{ margin: "0", fontSize: "14px" }}>
-          © 2026 MyShop | All Rights Reserved
+      <footer className="bg-dark text-white text-center py-3">
+
+        <p className="mb-0">
+          © 2026 BigBazaar. All Rights Reserved.
         </p>
-      </div>
+
+      </footer>
+
     </div>
+
   );
+
 }
 
 export default Home;

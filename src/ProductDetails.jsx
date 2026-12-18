@@ -1,6 +1,7 @@
 
-
 import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import axios from "axios";
 
 import Laptop from "./assets/laptop.png";
 import Watch from "./assets/watch.avif";
@@ -12,112 +13,173 @@ import Speaker from "./assets/speaker.jpg";
 import Tablet from "./assets/tablet.webp";
 import Camera from "./assets/camera.jpg";
 
-function ProductDetails({ cart, setCart }) {
+// Fashion Images
+import Shirt from "./assets/shirt.jpg";
+import Jeans from "./assets/jeans.jpg";
+import Shoes from "./assets/shoes.jpg";
+import Handbag from "./assets/handbag.jpg";
+import FashionWatch from "./assets/fashionwatch.jpg";
+import Sunglasses from "./assets/sunglasses.jpg";
+
+// Grocery Images
+import Rice from "./assets/rice.jpg";
+import Oil from "./assets/oil.jpg";
+import Sugar from "./assets/sugar.jpg";
+import Flour from "./assets/flour.jpg";
+import Fruits from "./assets/fruits.jpg";
+import Vegetables from "./assets/vegetables.jpg";
+
+// Furniture Images
+import Sofa from "./assets/sofa.jpg";
+import Chair from "./assets/chair.jpg";
+import Table from "./assets/table.jpg";
+import Bed from "./assets/bed.jpg";
+import Wardrobe from "./assets/wardrobe.jpg";
+import Bookshelf from "./assets/bookshelf.jpg";
+
+function ProductDetails() {
+
   const { id } = useParams();
   const navigate = useNavigate();
 
-  let name = "";
-  let price = "";
-  let description = "";
-  let image = Laptop;
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  if (id === "1") {
-    name = "Laptop";
-    price = "50,000";
-    description = "Powerful laptop for work and study.";
-    image = Laptop;
-  } else if (id === "2") {
-    name = "Smart Watch";
-    price = "3,000";
-    description = "Stylish watch with smart features.";
-    image = Watch;
-  } else if (id === "3") {
-    name = "Mobile Phone";
-    price = "25,000";
-    description = "Latest smartphone for everyone.";
-    image = Mobile;
-  } else if (id === "4") {
-    name = "Headphones";
-    price = "1,500";
-    description = "Enjoy clear music and sound.";
-    image = Headphones;
-  } else if (id === "5") {
-    name = "Keyboard";
-    price = "800";
-    description = "Comfortable typing experience.";
-    image = Keyboard;
-  } else if (id === "6") {
-    name = "Wireless Mouse";
-    price = "500";
-    description = "Easy and smooth navigation.";
-    image = Mouse;
-  } else if (id === "7") {
-    name = "Bluetooth Speaker";
-    price = "2,000";
-    description = "Portable speaker with rich sound.";
-    image = Speaker;
-  } else if (id === "8") {
-    name = "Tablet";
-    price = "18,000";
-    description = "Perfect for study and entertainment.";
-    image = Tablet;
-  } else if (id === "9") {
-    name = "Camera";
-    price = "30,000";
-    description = "Capture your favourite moments.";
-    image = Camera;
+  // Image Mapping
+  const imageMap = {
+
+    // Existing Products
+    "laptop.png": Laptop,
+    "watch.avif": Watch,
+    "mobile.avif": Mobile,
+    "headphones.png": Headphones,
+    "keyboard.jpg": Keyboard,
+    "mouse.jpg": Mouse,
+    "speaker.jpg": Speaker,
+    "tablet.webp": Tablet,
+    "camera.jpg": Camera,
+
+    // Fashion
+    "shirt.jpg": Shirt,
+    "jeans.jpg": Jeans,
+    "shoes.jpg": Shoes,
+    "handbag.jpg": Handbag,
+    "fashionwatch.jpg": FashionWatch,
+    "sunglasses.jpg": Sunglasses,
+
+    // Grocery
+    "rice.jpg": Rice,
+    "oil.jpg": Oil,
+    "sugar.jpg": Sugar,
+    "flour.jpg": Flour,
+    "fruits.jpg": Fruits,
+    "vegetables.jpg": Vegetables,
+
+    // Furniture
+    "sofa.jpg": Sofa,
+    "chair.jpg": Chair,
+    "table.jpg": Table,
+    "bed.jpg": Bed,
+    "wardrobe.jpg": Wardrobe,
+    "bookshelf.jpg": Bookshelf
+
+  };
+
+  // Get Product from Backend
+  useEffect(function () {
+
+    axios.get("http://localhost:3000/products/get")
+      .then(function (response) {
+
+        let foundProduct = null;
+
+        for (let i = 0; i < response.data.length; i++) {
+
+          if (response.data[i]._id === id) {
+            foundProduct = response.data[i];
+            break;
+          }
+
+        }
+
+        setProduct(foundProduct);
+        setLoading(false);
+
+      })
+      .catch(function () {
+        alert("Product Loading Failed");
+        setLoading(false);
+      });
+
+  }, [id]);
+
+  // Add to Cart
+  function addToCart() {
+
+    let cartProduct = {
+      productId: product._id,
+      name: product.name,
+      price: Number(product.price),
+      image: product.image,
+      quantity: 1
+    };
+
+    axios.post("http://localhost:3000/cart/add", cartProduct)
+      .then(function () {
+        navigate("/card");
+      })
+      .catch(function () {
+        alert("Product Add Failed!");
+      });
+
   }
 
-  function addToCart() {
-    let found = false;
-    let newCart = [];
+  if (loading) {
+    return (
+      <h3 className="text-center mt-5">
+        Loading Product...
+      </h3>
+    );
+  }
 
-    for (let i = 0; i < cart.length; i++) {
-      if (cart[i].name === name) {
-        newCart.push({
-          ...cart[i],
-          quantity: cart[i].quantity + 1
-        });
-
-        found = true;
-      } else {
-        newCart.push(cart[i]);
-      }
-    }
-
-    if (found === false) {
-      newCart.push({
-        name: name,
-        price: Number(price.replace(",", "")),
-        image: image,
-        quantity: 1
-      });
-    }
-
-    setCart(newCart);
-    navigate("/card");
+  if (!product) {
+    return (
+      <h3 className="text-center mt-5">
+        Product Not Found
+      </h3>
+    );
   }
 
   return (
     <div className="container mt-5">
+
       <div className="card p-4">
+
         <div className="row align-items-center">
 
           <div className="col-md-6">
+
             <img
-              src={image}
-              alt={name}
+              src={imageMap[product.image] || product.image}
+              alt={product.name}
               className="img-fluid"
-              style={{ height: "300px", objectFit: "contain" }}
+              style={{
+                height: "300px",
+                objectFit: "contain"
+              }}
             />
+
           </div>
 
           <div className="col-md-6">
-            <h2>{name}</h2>
 
-            <h3 className="text-success">₹{price}</h3>
+            <h2>{product.name}</h2>
 
-            <p>{description}</p>
+            <h3 className="text-success">
+              ₹{Number(product.price).toLocaleString("en-IN")}
+            </h3>
+
+            <p>{product.description}</p>
 
             <button
               className="btn btn-warning"
@@ -125,12 +187,16 @@ function ProductDetails({ cart, setCart }) {
             >
               Add to Cart
             </button>
+
           </div>
 
         </div>
+
       </div>
+
     </div>
   );
 }
 
 export default ProductDetails;
+

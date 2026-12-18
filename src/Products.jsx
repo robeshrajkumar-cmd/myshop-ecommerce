@@ -1,5 +1,7 @@
 
 import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import axios from "axios";
 
 import Laptop from "./assets/laptop.png";
 import Watch from "./assets/watch.avif";
@@ -11,30 +13,234 @@ import Speaker from "./assets/speaker.jpg";
 import Tablet from "./assets/tablet.webp";
 import Camera from "./assets/camera.jpg";
 
+// Fashion Images
+import Shirt from "./assets/shirt.jpg";
+import Jeans from "./assets/jeans.jpg";
+import Shoes from "./assets/shoes.jpg";
+import Handbag from "./assets/handbag.jpg";
+import FashionWatch from "./assets/fashionwatch.jpg";
+import Sunglasses from "./assets/sunglasses.jpg";
+
+// Grocery Images
+import Rice from "./assets/rice.jpg";
+import Oil from "./assets/oil.jpg";
+import Sugar from "./assets/sugar.jpg";
+import Flour from "./assets/flour.jpg";
+import Fruits from "./assets/fruits.jpg";
+import Vegetables from "./assets/vegetables.jpg";
+
+// Furniture Images
+import Sofa from "./assets/sofa.jpg";
+import Chair from "./assets/chair.jpg";
+import Table from "./assets/table.jpg";
+import Bed from "./assets/bed.jpg";
+import Wardrobe from "./assets/wardrobe.jpg";
+import Bookshelf from "./assets/bookshelf.jpg";
+
 function Products() {
+
   const navigate = useNavigate();
 
-  const products = [
-    { id: 1, name: "Laptop", image: Laptop, description: "Powerful laptop for work and study.", price: "₹50,000" },
-    { id: 2, name: "Smart Watch", image: Watch, description: "Stylish watch with smart features.", price: "₹3,000" },
-    { id: 3, name: "Mobile Phone", image: Mobile, description: "Latest smartphone for everyone.", price: "₹25,000" },
-    { id: 4, name: "Headphones", image: Headphones, description: "Enjoy clear music and sound.", price: "₹1,500" },
-    { id: 5, name: "Keyboard", image: Keyboard, description: "Comfortable typing experience.", price: "₹800" },
-    { id: 6, name: "Wireless Mouse", image: Mouse, description: "Easy and smooth navigation.", price: "₹500" },
-    { id: 7, name: "Bluetooth Speaker", image: Speaker, description: "Portable speaker with rich sound.", price: "₹2,000" },
-    { id: 8, name: "Tablet", image: Tablet, description: "Perfect for study and entertainment.", price: "₹18,000" },
-    { id: 9, name: "Camera", image: Camera, description: "Capture your favourite moments.", price: "₹30,000" },
-  ];
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
+  // Search States
+  const [searchName, setSearchName] = useState("");
+  const [searchedProducts, setSearchedProducts] = useState(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+
+  // MongoDB image filename - React image mapping
+  const imageMap = {
+
+    "laptop.png": Laptop,
+    "watch.avif": Watch,
+    "mobile.avif": Mobile,
+    "headphones.png": Headphones,
+    "keyboard.jpg": Keyboard,
+    "mouse.jpg": Mouse,
+    "speaker.jpg": Speaker,
+    "tablet.webp": Tablet,
+    "camera.jpg": Camera,
+
+    "shirt.jpg": Shirt,
+    "jeans.jpg": Jeans,
+    "shoes.jpg": Shoes,
+    "handbag.jpg": Handbag,
+    "fashionwatch.jpg": FashionWatch,
+    "sunglasses.jpg": Sunglasses,
+
+    "rice.jpg": Rice,
+    "oil.jpg": Oil,
+    "sugar.jpg": Sugar,
+    "flour.jpg": Flour,
+    "fruits.jpg": Fruits,
+    "vegetables.jpg": Vegetables,
+
+    "sofa.jpg": Sofa,
+    "chair.jpg": Chair,
+    "table.jpg": Table,
+    "bed.jpg": Bed,
+    "wardrobe.jpg": Wardrobe,
+    "bookshelf.jpg": Bookshelf
+
+  };
+
+  // Get Products from Backend
+  useEffect(function () {
+
+    axios.get("http://localhost:3000/products/get")
+
+      .then(function (response) {
+        setProducts(response.data);
+        setLoading(false);
+      })
+
+      .catch(function (error) {
+        alert("Products Loading Failed");
+        setLoading(false);
+      });
+
+  }, []);
+
+  // Get Categories from Backend
+  useEffect(function () {
+
+    axios.get("http://localhost:3000/categories/get")
+
+      .then(function (response) {
+        setCategories(response.data);
+      })
+
+      .catch(function (error) {
+        console.log(error);
+      });
+
+  }, []);
+
+  // SEARCH PRODUCTS FROM BACKEND
+  function searchProducts(e) {
+
+    e.preventDefault();
+
+    if (searchName.trim() === "") {
+      setSearchedProducts(null);
+      return;
+    }
+
+    setSearchLoading(true);
+
+    axios.get("http://localhost:3000/products/search", {
+
+      params: {
+        name: searchName
+      }
+
+    })
+
+      .then(function (response) {
+        setSearchedProducts(response.data);
+        setSearchLoading(false);
+      })
+
+      .catch(function (error) {
+        alert("Product Search Failed");
+        setSearchLoading(false);
+      });
+
+  }
+
+  // CLEAR SEARCH
+  function clearSearch() {
+
+    setSearchName("");
+    setSearchedProducts(null);
+    setSelectedCategory("All");
+
+  }
+
+  // ADD PRODUCT TO USER'S CART
+  function addToCart(product) {
+
+    var userEmail = localStorage.getItem("userEmail");
+
+    if (!userEmail) {
+      alert("Please Login First");
+      navigate("/login");
+      return;
+    }
+
+    var cartProduct = {
+      productId: product._id,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      quantity: 1,
+      userEmail: userEmail
+    };
+
+    axios.post("http://localhost:3000/cart/add", cartProduct)
+
+      .then(function (response) {
+        navigate("/card");
+      })
+
+      .catch(function (error) {
+        alert("Add to Cart Failed");
+      });
+
+  }
+
+  // Products to Display
+  var displayProducts = searchedProducts === null
+    ? products
+    : searchedProducts;
+
+  // Filter Products Based on Category
+  const filteredProducts = displayProducts.filter(function (product) {
+
+    if (selectedCategory === "All") {
+      return true;
+    }
+
+    return product.category === selectedCategory;
+
+  });
 
   return (
+
     <div
       style={{
         background: "linear-gradient(135deg, #dbeafe, #ede9fe, #fce7f3)",
         minHeight: "100vh",
         padding: "35px 0",
+        width: "100%",
+        margin: "0",
       }}
     >
-      <div className="container">
+
+      <style>
+        {`
+          @keyframes blinkEffect {
+            0%, 100% {
+              opacity: 1;
+            }
+
+            50% {
+              opacity: 0.5;
+            }
+          }
+
+          .product-button:hover {
+            animation: blinkEffect 0.6s infinite;
+            transform: scale(1.03);
+            cursor: pointer;
+          }
+        `}
+      </style>
+
+      <div className="container-fluid">
 
         {/* Welcome Banner */}
         <div
@@ -48,13 +254,15 @@ function Products() {
             boxShadow: "0 8px 25px rgba(49,46,129,0.25)",
           }}
         >
+
           <h2 style={{ fontWeight: "bold", fontSize: "32px" }}>
-            Welcome to MyShop
+            Welcome to BigBazaar
           </h2>
 
           <p style={{ fontSize: "16px", marginBottom: "0" }}>
             Find the best products at the best prices
           </p>
+
         </div>
 
         {/* Heading */}
@@ -67,6 +275,7 @@ function Products() {
             marginBottom: "25px",
           }}
         >
+
           <h3 style={{ color: "#172554", fontWeight: "bold" }}>
             Our Products
           </h3>
@@ -81,116 +290,228 @@ function Products() {
               boxShadow: "0 3px 10px rgba(0,0,0,0.08)",
             }}
           >
-            9 Products Available
+            {filteredProducts.length} Products Available
           </span>
+
         </div>
 
-        {/* Products */}
-        <div className="row">
-          {products.map((product) => (
-            <div
-              className="col-12 col-sm-6 col-lg-4 mb-4"
-              key={product.id}
-            >
-              <div
-                style={{
-                  backgroundColor: "#ffffff",
-                  borderRadius: "15px",
-                  padding: "18px",
-                  height: "100%",
-                  border: "1px solid #e0e7ff",
-                  boxShadow: "0 6px 20px rgba(49,46,129,0.12)",
+        {/* Search Products */}
+        <form
+          onSubmit={searchProducts}
+          className="d-flex flex-wrap gap-2 mb-4"
+        >
+
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Search products..."
+            value={searchName}
+            onChange={function (e) {
+              setSearchName(e.target.value);
+            }}
+            style={{
+              maxWidth: "400px",
+              borderRadius: "8px",
+              padding: "12px",
+            }}
+          />
+
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={searchLoading}
+          >
+            {searchLoading ? "Searching..." : "Search"}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={clearSearch}
+          >
+            Clear
+          </button>
+
+        </form>
+
+        {/* Category Buttons */}
+        <div className="d-flex flex-wrap gap-3 mb-4">
+
+          <button
+            className="btn btn-primary"
+            onClick={function () {
+              setSelectedCategory("All");
+            }}
+          >
+            All
+          </button>
+
+          {categories.map(function (category) {
+
+            return (
+
+              <button
+                key={category._id}
+                className="btn btn-outline-primary"
+                onClick={function () {
+                  setSelectedCategory(category.name);
                 }}
               >
-                {/* Image */}
+                {category.name}
+              </button>
+
+            );
+
+          })}
+
+        </div>
+
+        {/* Loading */}
+        {loading && (
+          <h4 className="text-center">Loading Products...</h4>
+        )}
+
+        {searchLoading && (
+          <h4 className="text-center">Searching Products...</h4>
+        )}
+
+        {/* Products */}
+        {!loading && !searchLoading && (
+
+          <div className="row">
+
+            {filteredProducts.map(function (product) {
+
+              return (
+
                 <div
-                  style={{
-                    height: "210px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: "#f8fafc",
-                    borderRadius: "10px",
-                    marginBottom: "18px",
-                  }}
+                  className="col-12 col-sm-6 col-lg-4 mb-4"
+                  key={product._id}
                 >
-                  <img
-                    src={product.image}
-                    alt={product.name}
+
+                  <div
                     style={{
-                      width: "100%",
-                      height: "190px",
-                      objectFit: "contain",
+                      backgroundColor: "#ffffff",
+                      borderRadius: "15px",
+                      padding: "18px",
+                      height: "100%",
+                      border: "1px solid #e0e7ff",
+                      boxShadow: "0 6px 20px rgba(49,46,129,0.12)",
                     }}
-                  />
+                  >
+
+                    {/* Image */}
+                    <div
+                      style={{
+                        height: "210px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: "#f8fafc",
+                        borderRadius: "10px",
+                        marginBottom: "18px",
+                      }}
+                    >
+
+                      <img
+                        src={imageMap[product.image] || product.image}
+                        alt={product.name}
+                        style={{
+                          width: "100%",
+                          height: "190px",
+                          objectFit: "contain",
+                        }}
+                      />
+
+                    </div>
+
+                    {/* Details */}
+                    <h5
+                      style={{
+                        fontWeight: "bold",
+                        color: "#1e293b",
+                        fontSize: "19px",
+                      }}
+                    >
+                      {product.name}
+                    </h5>
+
+                    <p
+                      style={{
+                        color: "#64748b",
+                        fontSize: "14px",
+                        minHeight: "42px",
+                      }}
+                    >
+                      {product.description}
+                    </p>
+
+                    <h5
+                      style={{
+                        color: "#15803d",
+                        fontWeight: "bold",
+                        marginBottom: "18px",
+                      }}
+                    >
+                      ₹{Number(product.price).toLocaleString("en-IN")}
+                    </h5>
+
+                    {/* Add to Cart */}
+                    <button
+                      className="btn w-100 mb-2 product-button"
+                      style={{
+                        background: "linear-gradient(90deg, #f59e0b, #fbbf24)",
+                        color: "#172554",
+                        border: "none",
+                        borderRadius: "7px",
+                        padding: "10px",
+                        fontWeight: "bold",
+                      }}
+                      onClick={function () {
+                        addToCart(product);
+                      }}
+                    >
+                      Add to Cart
+                    </button>
+
+                    {/* View Details */}
+                    <button
+                      className="btn w-100 product-button"
+                      style={{
+                        background: "linear-gradient(90deg, #4338ca, #7c3aed)",
+                        color: "#ffffff",
+                        border: "none",
+                        borderRadius: "7px",
+                        padding: "10px",
+                        fontWeight: "bold",
+                      }}
+                      onClick={function () {
+                        navigate(`/products/${product._id}`);
+                      }}
+                    >
+                      View Details
+                    </button>
+
+                  </div>
+
                 </div>
 
-                {/* Details */}
-                <h5
-                  style={{
-                    fontWeight: "bold",
-                    color: "#1e293b",
-                    fontSize: "19px",
-                  }}
-                >
-                  {product.name}
-                </h5>
+              );
 
-                <p
-                  style={{
-                    color: "#64748b",
-                    fontSize: "14px",
-                    minHeight: "42px",
-                  }}
-                >
-                  {product.description}
-                </p>
+            })}
 
-                <h5
-                  style={{
-                    color: "#15803d",
-                    fontWeight: "bold",
-                    marginBottom: "18px",
-                  }}
-                >
-                  {product.price}
-                </h5>
+            {/* No Products Found */}
+            {filteredProducts.length === 0 && (
 
-                {/* Add to Cart */}
-                <button
-                  className="btn w-100 mb-2"
-                  style={{
-                    background: "linear-gradient(90deg, #f59e0b, #fbbf24)",
-                    color: "#172554",
-                    border: "none",
-                    borderRadius: "7px",
-                    padding: "10px",
-                    fontWeight: "bold",
-                  }}
-                  onClick={() => navigate(`/products/${product.id}`)}
-                >
-                  Add to Cart
-                </button>
+              <h4 className="text-center text-danger mt-4">
+                No Products Found
+              </h4>
 
-                {/* View Details */}
-                <button
-                  className="btn w-100"
-                  style={{
-                    background: "linear-gradient(90deg, #4338ca, #7c3aed)",
-                    color: "#ffffff",
-                    border: "none",
-                    borderRadius: "7px",
-                    padding: "10px",
-                    fontWeight: "bold",
-                  }}
-                  onClick={() => navigate(`/products/${product.id}`)}
-                >
-                  View Details
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+            )}
+
+          </div>
+
+        )}
 
         {/* Footer */}
         <div
@@ -203,14 +524,19 @@ function Products() {
             marginTop: "10px",
           }}
         >
+
           <p style={{ margin: "0", fontSize: "14px" }}>
-            © 2026 MyShop | All Rights Reserved
+            © 2026 BigBazaar | All Rights Reserved
           </p>
+
         </div>
 
       </div>
+
     </div>
+
   );
+
 }
 
 export default Products;

@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 
 function Contact() {
@@ -10,6 +11,7 @@ function Contact() {
     >
       <div className="container py-5">
 
+        {/* Header */}
         <div
           className="p-4 p-md-5 rounded-4 shadow mb-4 text-white"
           style={{
@@ -17,189 +19,173 @@ function Contact() {
           }}
         >
           <h1 className="fw-bold">Contact Us</h1>
-
           <p className="mb-0 text-white-50">
             Have a question? We are happy to help you.
           </p>
         </div>
 
-        <div className="row g-4">
-          <div className="col-lg-8">
-            <div
-              className="card border-0 rounded-4 h-100"
-              style={{
-                boxShadow: "0 8px 25px rgba(49, 46, 129, 0.12)"
-              }}
-            >
-              <div className="card-body p-4 p-md-5">
+        {/* Contact Form */}
+        <div className="card border-0 rounded-4 shadow mb-4">
+          <div className="card-body p-4 p-md-5">
 
-                <h3 className="fw-bold mb-2" style={{ color: "#312e81" }}>
-                  Send Us a Message
-                </h3>
+            <h3 className="fw-bold mb-2" style={{ color: "#312e81" }}>
+              Send Us a Message
+            </h3>
 
-                <p className="text-secondary mb-4">
-                  Fill in your details and tell us how we can help.
-                </p>
+            <p className="text-secondary mb-4">
+              Fill in your details and tell us how we can help.
+            </p>
 
-                <form>
-
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Enter your full name"
-                      required
-                      style={{ borderRadius: "10px", padding: "12px" }}
-                    />
-                  </div>
-
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      className="form-control"
-                      placeholder="Enter your email"
-                      required
-                      style={{ borderRadius: "10px", padding: "12px" }}
-                    />
-                  </div>
-
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Phone Number
-                    </label>
-                    <input
-                      type="tel"
-                      className="form-control"
-                      placeholder="Enter your phone number"
-                      style={{ borderRadius: "10px", padding: "12px" }}
-                    />
-                  </div>
-
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Subject *
-                    </label>
-                    <select
-                      className="form-select"
-                      required
-                      style={{ borderRadius: "10px", padding: "12px" }}
-                    >
-                      <option value="">Choose your subject</option>
-                      <option>Order Enquiry</option>
-                      <option>Product Information</option>
-                      <option>Return and Refund</option>
-                      <option>Payment Issue</option>
-                      <option>Other</option>
-                    </select>
-                  </div>
-
-                  <div className="mb-4">
-                    <label className="form-label fw-semibold">
-                      Your Message *
-                    </label>
-                    <textarea
-                      className="form-control"
-                      rows="5"
-                      placeholder="Write your message here..."
-                      required
-                      style={{ borderRadius: "10px", padding: "12px" }}
-                    ></textarea>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="btn fw-bold px-4 py-2"
-                    style={{
-                      background: "#fbbf24",
-                      color: "#172554",
-                      borderRadius: "10px",
-                      border: "none"
-                    }}
-                  >
-                    Send Message →
-                  </button>
-
-                </form>
-
+            <form>
+              <div className="mb-3">
+                <label className="form-label fw-semibold">
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Enter your full name"
+                  required
+                />
               </div>
-            </div>
+
+              <div className="mb-3">
+                <label className="form-label fw-semibold">
+                  Email Address *
+                </label>
+                <input
+                  type="email"
+                  className="form-control"
+                  placeholder="Enter your email"
+                  required
+                />
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label fw-semibold">
+                  Phone Number
+                </label>
+                <input
+                  type="tel"
+                  className="form-control"
+                  placeholder="Enter your phone number"
+                />
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label fw-semibold">
+                  Subject *
+                </label>
+                <select className="form-select" required>
+                  <option value="">Choose your subject</option>
+                  <option>Order Enquiry</option>
+                  <option>Product Information</option>
+                  <option>Return and Refund</option>
+                  <option>Payment Issue</option>
+                  <option>Other</option>
+                </select>
+              </div>
+
+              <div className="mb-4">
+                <label className="form-label fw-semibold">
+                  Your Message *
+                </label>
+                <textarea
+                  className="form-control"
+                  rows="5"
+                  placeholder="Write your message here..."
+                  required
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                className="btn fw-bold px-4 py-2"
+                style={{
+                  background: "#fbbf24",
+                  color: "#172554",
+                  borderRadius: "10px",
+                  border: "none"
+                }}
+              >
+                Send Message →
+              </button>
+
+            </form>
           </div>
-          <div className="col-lg-4">
-            <div
-              className="card border-0 rounded-4 h-100"
-              style={{
-                boxShadow: "0 8px 25px rgba(49, 46, 129, 0.12)"
-              }}
-            >
-              <div className="card-body p-4">
+        </div>
 
-                <h3
-                  className="fw-bold mb-4"
-                  style={{ color: "#312e81" }}
-                >
-                  Contact Information
-                </h3>
+        {/* Contact Information */}
+        <div className="card border-0 rounded-4 shadow mb-4">
+          <div className="card-body p-4 p-md-5">
 
-                <div className="mb-4">
+            <h3 className="fw-bold mb-4" style={{ color: "#312e81" }}>
+              Contact Information
+            </h3>
+
+            <div className="row g-4">
+
+              <div className="col-md-4">
+                <div className="p-4 rounded-4 h-100"
+                  style={{ background: "#eff6ff" }}>
                   <h5 className="fw-bold">📍 Our Address</h5>
-                  <p className="text-secondary">
-                    MyShop Customer Support
+                  <p className="text-secondary mb-0">
+                    BigBazaar Customer Support
                     <br />
                     Madurai, Tamil Nadu, India
                   </p>
                 </div>
+              </div>
 
-                <hr />
-
-                <div className="mb-4">
+              <div className="col-md-4">
+                <div className="p-4 rounded-4 h-100"
+                  style={{ background: "#f5f3ff" }}>
                   <h5 className="fw-bold">📞 Phone Support</h5>
-                  <p className="text-secondary">
+                  <p className="text-secondary mb-0">
                     Contact our support team for help with your order.
                   </p>
                 </div>
+              </div>
 
-                <hr />
-
-                <div className="mb-4">
+              <div className="col-md-4">
+                <div className="p-4 rounded-4 h-100"
+                  style={{ background: "#fdf2f8" }}>
                   <h5 className="fw-bold">✉ Email Support</h5>
-                  <p className="text-secondary">
+                  <p className="text-secondary mb-0">
                     Send your questions through our contact form.
                   </p>
                 </div>
+              </div>
 
-                <hr />
+            </div>
 
-                <h5 className="fw-bold" style={{ color: "#4338ca" }}>
-                  Why Choose MyShop?
-                </h5>
+            <hr className="my-4" />
 
-                <ul className="list-group list-group-flush">
-                  <li className="list-group-item bg-transparent">
-                    ✓ Quality Products
-                  </li>
-                  <li className="list-group-item bg-transparent">
-                    ✓ Affordable Prices
-                  </li>
-                  <li className="list-group-item bg-transparent">
-                    ✓ Customer Support
-                  </li>
-                  <li className="list-group-item bg-transparent">
-                    ✓ Easy Shopping
-                  </li>
-                </ul>
+            <h5 className="fw-bold" style={{ color: "#4338ca" }}>
+              Why Choose BigBazaar?
+            </h5>
 
+            <div className="row mt-3">
+              <div className="col-md-3">
+                <p>✓ Quality Products</p>
+              </div>
+              <div className="col-md-3">
+                <p>✓ Affordable Prices</p>
+              </div>
+              <div className="col-md-3">
+                <p>✓ Customer Support</p>
+              </div>
+              <div className="col-md-3">
+                <p>✓ Easy Shopping</p>
               </div>
             </div>
-          </div>
 
+          </div>
         </div>
+
       </div>
+
+      {/* Footer */}
       <footer
         className="text-white py-4"
         style={{
@@ -212,7 +198,7 @@ function Contact() {
 
             <div className="col-md-4">
               <h3 className="fw-bold">
-                My<span style={{ color: "#fbbf24" }}>Shop</span>
+                🛍️ Big<span style={{ color: "#fbbf24" }}>Bazaar</span>
               </h3>
               <p className="text-white-50">
                 Your one-stop online shopping store.
@@ -223,28 +209,19 @@ function Contact() {
               <h5 className="fw-bold">Quick Links</h5>
 
               <p>
-                <Link
-                  to="/"
-                  className="text-white text-decoration-none"
-                >
+                <Link to="/" className="text-white text-decoration-none">
                   Home
                 </Link>
               </p>
 
               <p>
-                <Link
-                  to="/products"
-                  className="text-white text-decoration-none"
-                >
+                <Link to="/products" className="text-white text-decoration-none">
                   Products
                 </Link>
               </p>
 
               <p>
-                <Link
-                  to="/about"
-                  className="text-white text-decoration-none"
-                >
+                <Link to="/about" className="text-white text-decoration-none">
                   About
                 </Link>
               </p>
@@ -262,7 +239,7 @@ function Contact() {
           <hr style={{ borderColor: "rgba(255,255,255,0.3)" }} />
 
           <p className="text-center mb-0 text-white-50">
-            © 2026 MyShop. All rights reserved.
+            © 2026 BigBazaar. All rights reserved.
           </p>
 
         </div>
@@ -273,3 +250,4 @@ function Contact() {
 }
 
 export default Contact;
+

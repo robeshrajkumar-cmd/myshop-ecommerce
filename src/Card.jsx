@@ -1,79 +1,243 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
 
-function Card({ cart, setCart }) {
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+
+function Card() {
+
+  const navigate = useNavigate();
+  const [cart, setCart] = useState([]);
   const [selected, setSelected] = useState([]);
   const [message, setMessage] = useState("");
 
-  function selectProduct(id) {
-    if (selected.includes(id)) {
-      setSelected(selected.filter((item) => item !== id));
-    } else {
-      setSelected([...selected, id]);
+  var userEmail = localStorage.getItem("userEmail");
+
+  // Get Logged-in User Cart Products
+  useEffect(function () {
+
+    if (!userEmail) {
+      navigate("/login");
+      return;
     }
 
-    setMessage("");
-  }
-
-  function selectAll() {
-    if (selected.length === cart.length) {
-      setSelected([]);
-    } else {
-      setSelected(cart.map((item) => item.id));
-    }
-
-    setMessage("");
-  }
-
-  function changeQuantity(id, amount) {
-    const updatedCart = cart.map((item) => {
-      if (item.id === id) {
-        return {
-          ...item,
-          quantity: Math.max(1, (item.quantity || 1) + amount),
-        };
+    axios.get("http://localhost:3000/cart/get", {
+      params: {
+        userEmail: userEmail
       }
+    })
 
-      return item;
+      .then(function (response) {
+        setCart(response.data);
+      })
+
+      .catch(function (error) {
+        console.log(error);
+      });
+
+  }, []);
+
+  // Select Product
+  function selectProduct(id) {
+
+    if (selected.includes(id)) {
+
+      setSelected(selected.filter(function (item) {
+        return item !== id;
+      }));
+
+    } else {
+
+      setSelected([...selected, id]);
+
+    }
+
+    setMessage("");
+  }
+
+  // Select All
+  function selectAll() {
+
+    if (selected.length === cart.length) {
+
+      setSelected([]);
+
+    } else {
+
+      setSelected(cart.map(function (item) {
+        return item._id;
+      }));
+
+    }
+
+    setMessage("");
+  }
+
+  // Change Quantity
+  function changeQuantity(id, amount) {
+
+    const product = cart.find(function (item) {
+      return item._id === id;
     });
 
-    setCart(updatedCart);
-    setMessage("");
+    const newQuantity = Math.max(
+      1,
+      (product.quantity || 1) + amount
+    );
+
+    axios.put("http://localhost:3000/cart/update/" + id, {
+
+      quantity: newQuantity,
+      userEmail: userEmail
+
+    })
+
+      .then(function () {
+
+        const updatedCart = cart.map(function (item) {
+
+          if (item._id === id) {
+
+            return {
+              ...item,
+              quantity: newQuantity
+            };
+
+          }
+
+          return item;
+
+        });
+
+        setCart(updatedCart);
+        setMessage("");
+
+      })
+
+      .catch(function (error) {
+        console.log(error);
+      });
+
   }
 
+  // Remove Product
   function removeProduct(id) {
-    setCart(cart.filter((item) => item.id !== id));
-    setSelected(selected.filter((item) => item !== id));
-    setMessage("");
+
+    axios.delete("http://localhost:3000/cart/delete/" + id, {
+
+      params: {
+        userEmail: userEmail
+      }
+
+    })
+
+      .then(function () {
+
+        setCart(cart.filter(function (item) {
+          return item._id !== id;
+        }));
+
+        setSelected(selected.filter(function (item) {
+          return item !== id;
+        }));
+
+        setMessage("Product Removed Successfully!");
+
+      })
+
+      .catch(function (error) {
+        console.log(error);
+      });
+
   }
 
-  const selectedProducts = cart.filter((item) =>
-    selected.includes(item.id)
-  );
+  // Selected Products
+  const selectedProducts = cart.filter(function (item) {
+    return selected.includes(item._id);
+  });
 
-  const total = selectedProducts.reduce(
-    (sum, item) => sum + item.price * (item.quantity || 1),
-    0
-  );
+  // Total Amount
+  const total = selectedProducts.reduce(function (sum, item) {
+    return sum + item.price * (item.quantity || 1);
+  }, 0);
 
+  // Buy Selected
   function buySelected() {
+
     if (selectedProducts.length === 0) {
       setMessage("Please select at least one product.");
       return;
     }
 
-    setMessage(
-      "Order placed successfully! Total: ₹" + total
-    );
+    let order = {
 
-    setCart(
-      cart.filter((item) => !selected.includes(item.id))
-    );
+      products: selectedProducts,
+      totalAmount: total,
 
-    setSelected([]);
+      totalQuantity: selectedProducts.reduce(function (sum, item) {
+        return sum + (item.quantity || 1);
+      }, 0),
+
+      orderDate: new Date().toISOString(),
+      status: "Placed",
+      userEmail: userEmail
+
+    };
+
+    // Save Order in MongoDB
+    axios.post("http://localhost:3000/orders/add", order)
+
+      .then(function () {
+
+        let deleteRequests = [];
+
+        selectedProducts.forEach(function (item) {
+
+          deleteRequests.push(
+
+            axios.delete(
+              "http://localhost:3000/cart/delete/" + item._id,
+              {
+                params: {
+                  userEmail: userEmail
+                }
+              }
+
+            )
+
+          );
+
+        });
+
+        Promise.all(deleteRequests)
+
+          .then(function () {
+
+            setCart(cart.filter(function (item) {
+              return !selected.includes(item._id);
+            }));
+
+            setSelected([]);
+
+            setMessage(
+              "Order placed successfully! Total: ₹" + total
+            );
+
+          })
+
+          .catch(function () {
+            setMessage("Order placed, but cart update failed.");
+          });
+
+      })
+
+      .catch(function () {
+        setMessage("Order placement failed. Please try again.");
+      });
+
   }
 
   return (
+
     <div
       style={{
         minHeight: "100vh",
@@ -81,14 +245,17 @@ function Card({ cart, setCart }) {
         fontFamily: "Arial, sans-serif",
       }}
     >
+
       {/* Navbar */}
       <nav className="navbar navbar-dark bg-dark py-3">
+
         <div className="container">
+
           <Link
             to="/"
             className="navbar-brand fw-bold fs-3"
           >
-            My<span className="text-warning">Shop</span>
+            🛍️ Big<span className="text-warning">Bazaar</span>
           </Link>
 
           <Link
@@ -97,22 +264,32 @@ function Card({ cart, setCart }) {
           >
             Continue Shopping
           </Link>
+
         </div>
+
       </nav>
 
       {/* Cart */}
       <div className="container py-4">
-        <h2 className="fw-bold mb-4">My Shopping Cart</h2>
+
+        <h2 className="fw-bold mb-4">
+          My Shopping Cart
+        </h2>
 
         {message && (
+
           <div className="alert alert-info">
             {message}
           </div>
+
         )}
 
         {cart.length === 0 ? (
+
           <div className="card border-0 p-5 text-center">
+
             <h4>Your cart is empty!</h4>
+
             <p className="text-secondary">
               Add products to start shopping.
             </p>
@@ -123,13 +300,20 @@ function Card({ cart, setCart }) {
             >
               Shop Now
             </Link>
+
           </div>
+
         ) : (
+
           <div className="row g-4">
+
             {/* Product List */}
             <div className="col-lg-8">
+
               <div className="card border-0 p-3">
+
                 <div className="d-flex align-items-center gap-2 mb-3">
+
                   <input
                     type="checkbox"
                     className="form-check-input"
@@ -147,115 +331,150 @@ function Card({ cart, setCart }) {
                   <span className="fw-semibold">
                     Select All ({cart.length} products)
                   </span>
+
                 </div>
 
                 <hr />
 
-                {cart.map((item) => (
-                  <div key={item.id}>
-                    <div className="row align-items-center g-3 py-3">
-                      {/* Checkbox */}
-                      <div className="col-1">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
-                          checked={selected.includes(item.id)}
-                          onChange={() => selectProduct(item.id)}
-                          style={{
-                            width: "18px",
-                            height: "18px",
-                          }}
-                        />
-                      </div>
+                {cart.map(function (item) {
 
-                      {/* Image */}
-                      <div className="col-3 col-md-2">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          style={{
-                            width: "100%",
-                            height: "100px",
-                            objectFit: "contain",
-                          }}
-                        />
-                      </div>
+                  return (
 
-                      {/* Details */}
-                      <div className="col-8 col-md-5">
-                        <h6 className="fw-bold mb-2">
-                          {item.name}
-                        </h6>
+                    <div key={item._id}>
 
-                        <h5 className="text-success fw-bold">
-                          ₹{item.price}
-                        </h5>
+                      <div className="row align-items-center g-3 py-3">
 
-                        <div className="d-flex align-items-center gap-2 mt-2">
-                          <button
-                            className="btn btn-outline-secondary btn-sm"
-                            onClick={() =>
-                              changeQuantity(item.id, -1)
-                            }
-                            disabled={(item.quantity || 1) <= 1}
-                          >
-                            −
-                          </button>
+                        {/* Checkbox */}
+                        <div className="col-1">
 
-                          <span className="fw-semibold">
-                            {item.quantity || 1}
-                          </span>
+                          <input
+                            type="checkbox"
+                            className="form-check-input"
+                            checked={selected.includes(item._id)}
+                            onChange={function () {
+                              selectProduct(item._id);
+                            }}
+                            style={{
+                              width: "18px",
+                              height: "18px",
+                            }}
+                          />
 
-                          <button
-                            className="btn btn-outline-secondary btn-sm"
-                            onClick={() =>
-                              changeQuantity(item.id, 1)
-                            }
-                          >
-                            +
-                          </button>
                         </div>
 
-                        <button
-                          className="btn btn-link text-danger p-0 mt-2"
-                          onClick={() => removeProduct(item.id)}
-                        >
-                          Remove
-                        </button>
+                        {/* Image */}
+                        <div className="col-3 col-md-2">
+
+                          <img
+                            src={
+                              item.image.startsWith("/")
+                                ? item.image
+                                : "/src/assets/" + item.image
+                            }
+                            alt={item.name}
+                            style={{
+                              width: "100%",
+                              height: "100px",
+                              objectFit: "contain",
+                            }}
+                          />
+
+                        </div>
+
+                        {/* Details */}
+                        <div className="col-8 col-md-5">
+
+                          <h6 className="fw-bold mb-2">
+                            {item.name}
+                          </h6>
+
+                          <h5 className="text-success fw-bold">
+                            ₹{item.price}
+                          </h5>
+
+                          <div className="d-flex align-items-center gap-2 mt-2">
+
+                            <button
+                              className="btn btn-outline-secondary btn-sm"
+                              onClick={function () {
+                                changeQuantity(item._id, -1);
+                              }}
+                              disabled={(item.quantity || 1) <= 1}
+                            >
+                              −
+                            </button>
+
+                            <span className="fw-semibold">
+                              {item.quantity || 1}
+                            </span>
+
+                            <button
+                              className="btn btn-outline-secondary btn-sm"
+                              onClick={function () {
+                                changeQuantity(item._id, 1);
+                              }}
+                            >
+                              +
+                            </button>
+
+                          </div>
+
+                          <button
+                            className="btn btn-link text-danger p-0 mt-2"
+                            onClick={function () {
+                              removeProduct(item._id);
+                            }}
+                          >
+                            Remove
+                          </button>
+
+                        </div>
+
+                        {/* Item Total */}
+                        <div className="col-12 col-md-3 text-md-end">
+
+                          <span className="text-secondary small">
+                            Item total
+                          </span>
+
+                          <h6 className="fw-bold">
+                            ₹{item.price * (item.quantity || 1)}
+                          </h6>
+
+                          <button
+                            className="btn btn-warning btn-sm fw-semibold"
+                            onClick={function () {
+
+                              setSelected([item._id]);
+
+                              setMessage(
+                                "Click Buy Selected to order this product."
+                              );
+
+                            }}
+                          >
+                            Order This
+                          </button>
+
+                        </div>
+
                       </div>
 
-                      {/* Item Total */}
-                      <div className="col-12 col-md-3 text-md-end">
-                        <span className="text-secondary small">
-                          Item total
-                        </span>
+                      <hr />
 
-                        <h6 className="fw-bold">
-                          ₹{item.price * (item.quantity || 1)}
-                        </h6>
-
-                        <button
-                          className="btn btn-warning btn-sm fw-semibold"
-                          onClick={() => {
-                            setSelected([item.id]);
-                            setMessage(
-                              "Click Buy Selected to order this product."
-                            );
-                          }}
-                        >
-                          Order This
-                        </button>
-                      </div>
                     </div>
 
-                    <hr />
-                  </div>
-                ))}
+                  );
+
+                })}
+
               </div>
+
             </div>
 
             {/* Order Summary */}
             <div className="col-lg-4">
+
               <div
                 className="card border-0 p-4"
                 style={{
@@ -265,11 +484,13 @@ function Card({ cart, setCart }) {
                   boxShadow: "0 2px 10px rgba(0,0,0,0.06)",
                 }}
               >
+
                 <h5 className="fw-bold mb-3">
                   Order Summary
                 </h5>
 
                 <div className="d-flex justify-content-between mb-2">
+
                   <span className="text-secondary">
                     Selected products
                   </span>
@@ -277,30 +498,35 @@ function Card({ cart, setCart }) {
                   <span className="fw-semibold">
                     {selectedProducts.length}
                   </span>
+
                 </div>
 
                 <div className="d-flex justify-content-between mb-3">
+
                   <span className="text-secondary">
                     Total quantity
                   </span>
 
                   <span className="fw-semibold">
-                    {selectedProducts.reduce(
-                      (sum, item) =>
-                        sum + (item.quantity || 1),
-                      0
-                    )}
+                    {selectedProducts.reduce(function (sum, item) {
+                      return sum + (item.quantity || 1);
+                    }, 0)}
                   </span>
+
                 </div>
 
                 <hr />
 
                 <div className="d-flex justify-content-between mb-4">
-                  <span className="fw-bold">Total Amount</span>
+
+                  <span className="fw-bold">
+                    Total Amount
+                  </span>
 
                   <h4 className="fw-bold text-success">
                     ₹{total}
                   </h4>
+
                 </div>
 
                 <button
@@ -311,18 +537,24 @@ function Card({ cart, setCart }) {
                 </button>
 
                 <p className="text-secondary small mt-3 mb-0">
-                  Select one or more products to place your
-                  order.
+                  Select one or more products to place your order.
                 </p>
+
               </div>
+
             </div>
+
           </div>
+
         )}
+
       </div>
+
     </div>
+
   );
+
 }
 
 export default Card;
-
 
