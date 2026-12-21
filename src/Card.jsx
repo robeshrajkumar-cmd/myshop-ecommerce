@@ -3,9 +3,76 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
+// Product Images
+import Laptop from "./assets/laptop.png";
+import Watch from "./assets/watch.avif";
+import Mobile from "./assets/mobile.avif";
+import Headphones from "./assets/headphones.png";
+import Keyboard from "./assets/keyboard.jpg";
+import Mouse from "./assets/mouse.jpg";
+import Speaker from "./assets/speaker.jpg";
+import Tablet from "./assets/tablet.webp";
+import Camera from "./assets/camera.jpg";
+
+import Shirt from "./assets/shirt.jpg";
+import Jeans from "./assets/jeans.jpg";
+import Shoes from "./assets/shoes.jpg";
+import Handbag from "./assets/handbag.jpg";
+import FashionWatch from "./assets/fashionwatch.jpg";
+import Sunglasses from "./assets/sunglasses.jpg";
+
+import Rice from "./assets/rice.jpg";
+import Oil from "./assets/oil.jpg";
+import Sugar from "./assets/sugar.jpg";
+import Flour from "./assets/flour.jpg";
+import Fruits from "./assets/fruits.jpg";
+import Vegetables from "./assets/vegetables.jpg";
+
+import Sofa from "./assets/sofa.jpg";
+import Chair from "./assets/chair.jpg";
+import Table from "./assets/table.jpg";
+import Bed from "./assets/bed.jpg";
+import Wardrobe from "./assets/wardrobe.jpg";
+import Bookshelf from "./assets/bookshelf.jpg";
+
+// Image Mapping
+const imageMap = {
+  "laptop.png": Laptop,
+  "watch.avif": Watch,
+  "mobile.avif": Mobile,
+  "headphones.png": Headphones,
+  "keyboard.jpg": Keyboard,
+  "mouse.jpg": Mouse,
+  "speaker.jpg": Speaker,
+  "tablet.webp": Tablet,
+  "camera.jpg": Camera,
+
+  "shirt.jpg": Shirt,
+  "jeans.jpg": Jeans,
+  "shoes.jpg": Shoes,
+  "handbag.jpg": Handbag,
+  "fashionwatch.jpg": FashionWatch,
+  "sunglasses.jpg": Sunglasses,
+
+  "rice.jpg": Rice,
+  "oil.jpg": Oil,
+  "sugar.jpg": Sugar,
+  "flour.jpg": Flour,
+  "fruits.jpg": Fruits,
+  "vegetables.jpg": Vegetables,
+
+  "sofa.jpg": Sofa,
+  "chair.jpg": Chair,
+  "table.jpg": Table,
+  "bed.jpg": Bed,
+  "wardrobe.jpg": Wardrobe,
+  "bookshelf.jpg": Bookshelf
+};
+
 function Card() {
 
   const navigate = useNavigate();
+
   const [cart, setCart] = useState([]);
   const [selected, setSelected] = useState([]);
   const [message, setMessage] = useState("");
@@ -84,12 +151,13 @@ function Card() {
       (product.quantity || 1) + amount
     );
 
-    axios.put("https://bigbazaar-backend.onrender.com/cart/update/" + id, {
-
-      quantity: newQuantity,
-      userEmail: userEmail
-
-    })
+    axios.put(
+      "https://bigbazaar-backend.onrender.com/cart/update/" + id,
+      {
+        quantity: newQuantity,
+        userEmail: userEmail
+      }
+    )
 
       .then(function () {
 
@@ -122,13 +190,14 @@ function Card() {
   // Remove Product
   function removeProduct(id) {
 
-    axios.delete("https://bigbazaar-backend.onrender.com/cart/delete/" + id, {
-
-      params: {
-        userEmail: userEmail
+    axios.delete(
+      "https://bigbazaar-backend.onrender.com/cart/delete/" + id,
+      {
+        params: {
+          userEmail: userEmail
+        }
       }
-
-    })
+    )
 
       .then(function () {
 
@@ -184,7 +253,10 @@ function Card() {
     };
 
     // Save Order in MongoDB
-    axios.post("https://bigbazaar-backend.onrender.com/orders/add", order)
+    axios.post(
+      "https://bigbazaar-backend.onrender.com/orders/add",
+      order
+    )
 
       .then(function () {
 
@@ -201,7 +273,6 @@ function Card() {
                   userEmail: userEmail
                 }
               }
-
             )
 
           );
@@ -366,11 +437,7 @@ function Card() {
                         <div className="col-3 col-md-2">
 
                           <img
-                            src={
-                              item.image.startsWith("/")
-                                ? item.image
-                                : "/src/assets/" + item.image
-                            }
+                            src={imageMap[item.image]}
                             alt={item.name}
                             style={{
                               width: "100%",
